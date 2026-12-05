@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>뻘리학 실험 의뢰서 — 쓸데없는 궁금증 접수처</title>
+<meta name="description" content="○○ 몇 개면 △△할까? 쓸데없는 궁금증을 의뢰서로 보내 주세요. 계산은 뻘리학이 낭비합니다.">
+<meta name="theme-color" content="#0B132B">
+<meta property="og:type" content="website">
+<meta property="og:title" content="뻘리학 실험 의뢰서">
+<meta property="og:description" content="○○ 몇 개면 △△할까? 쓸데없는 궁금증을 보내 주세요. 계산은 저희가 낭비합니다.">
+<meta property="og:image" content="https://dlsxo8864-afk.github.io/ppyeollihak/img/og.png">
+<meta property="og:url" content="https://dlsxo8864-afk.github.io/ppyeollihak/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="https://www.youtube.com/@ppyeollihak" target="_blank" rel="noopener">뻘리학</a>
+  <span class="badge">시청자 실험 의뢰</span>
+  <span class="count" id="count" hidden></span>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="h1">
+    <h1 id="h1">궁금한 건 의뢰하세요.<br><b>계산은 저희가 낭비합니다.</b></h1>
+
+    <form class="sheet" id="sheet" novalidate autocomplete="off">
+      <div class="sheet-head">
+        <div>
+          <h2 class="sheet-title">실험 의뢰서</h2>
+          <div class="sheet-meta">
+            <span>No. <span class="no" id="no">______</span></span>
+          </div>
+        </div>
+        <div class="stamp" id="stamp" aria-hidden="true"><span>접수</span></div>
+      </div>
+
+      <p class="sentence">
+        <label class="blank b-obj"><span class="sr">무엇을(물건)</span><input id="obj" name="obj" maxlength="30" placeholder="물건 입력" required></label>
+        <span class="grp"><span class="word">몇</span>
+        <label class="blank b-unit"><span class="sr">단위</span><select id="unit" name="unit"></select></label><span class="word tight">면</span></span>
+        <span class="grp g-res"><label class="blank b-res"><span class="sr">어떻게 되면(일어날 일)</span><input id="res" name="res" maxlength="60" placeholder="궁금한 결과 입력" required></label><span class="word q">?</span></span>
+      </p>
+      <p class="err" id="err-q" role="alert"></p>
+      <p class="example" aria-live="off"><span class="ex-tag" id="ex-tag">실험 #001</span> <span id="ex-text"></span></p>
+
+      <label class="nick">의뢰인 <input id="nick" name="nick" maxlength="20" placeholder="닉네임 (선택)" aria-label="의뢰인 닉네임(선택)"></label>
+
+      <details class="why">
+        <summary>궁금한 까닭 적기 <em>(선택)</em></summary>
+        <textarea id="reason" name="reason" maxlength="300" rows="3" placeholder="예: 겨울마다 수건이 안 말라서요"></textarea>
+      </details>
+
+      <label class="agree"><input type="checkbox" id="agree" name="agree"> <span>보낸 아이디어를 뻘리학 영상에 써도 좋아요</span></label>
+      <p class="err" id="err-agree" role="alert"></p>
+      <input class="hp" id="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </form>
+
+    <button class="cta" id="send" type="submit" form="sheet">의뢰서 내기</button>
+    <p class="err center" id="err-send" role="alert"></p>
+  </section>
+
+  <section class="copy" id="copy" hidden aria-labelledby="copy-title">
+    <div class="ruler" aria-hidden="true"></div>
+    <div class="carbon" id="carbon">
+      <div class="carbon-head">
+        <h2 id="copy-title">의뢰서 사본</h2>
+        <span class="carbon-no" id="c-no"></span>
+      </div>
+      <p class="carbon-q" id="c-q"></p>
+      <dl class="carbon-meta">
+        <div><dt>의뢰인</dt><dd id="c-nick"></dd></div>
+        <div><dt>접수</dt><dd id="c-time"></dd></div>
+      </dl>
+      <div class="stamp small on" aria-hidden="true"><span>접수</span></div>
+    </div>
+    <p class="copy-note">접수됐습니다. 이 화면을 그림으로 저장해 두면 나중에 영상이 나왔을 때 견줘 보기 좋습니다.</p>
+    <div class="copy-actions">
+      <button class="cta" id="again" type="button">하나 더 의뢰하기</button>
+      <div class="sub-actions">
+        <button class="ghost" id="save" type="button">사본 그림으로 저장</button>
+        <a class="ghost" href="https://www.youtube.com/@ppyeollihak/shorts" target="_blank" rel="noopener">뻘리학 보러 가기</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="done" aria-labelledby="done-title">
+    <div class="ruler" aria-hidden="true"></div>
+    <h2 id="done-title">이런 실험을 했습니다</h2>
+    <ul class="exps" id="exps"></ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="ruler" aria-hidden="true"></div>
+  <p class="slogan">쓸데없는 상상에 물리학을 낭비합니다</p>
+  <p class="links"><a href="https://www.youtube.com/@ppyeollihak" target="_blank" rel="noopener">유튜브 @ppyeollihak</a> · <a href="https://www.instagram.com/ppyeollihak/" target="_blank" rel="noopener">인스타그램 @ppyeollihak</a></p>
+  <p class="fine">받는 정보는 실험 질문, 궁금한 까닭(선택), 닉네임(선택)뿐입니다. 연락처는 받지 않습니다.<br>보내 주신 아이디어는 뻘리학 영상 제작에 쓰일 수 있습니다.</p>
+</footer>
+
+<script type="module" src="js/app.js?v=1"></script>
+</body>
+</html>

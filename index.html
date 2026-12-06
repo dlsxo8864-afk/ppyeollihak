@@ -15,7 +15,7 @@
 <link rel="icon" href="img/favicon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
 <header class="top">
@@ -55,8 +55,17 @@
         <textarea id="reason" name="reason" maxlength="300" rows="3" placeholder="예: 겨울마다 수건이 안 말라서요"></textarea>
       </details>
 
-      <label class="agree"><input type="checkbox" id="agree" name="agree"> <span>보낸 아이디어를 뻘리학 영상에 써도 좋아요</span></label>
+      <label class="agree"><input type="checkbox" id="agree" name="agree"> <span>보낸 아이디어를 뻘리학 영상에 써도 좋아요 <em>(대가 없이 고치거나 합쳐 쓸 수 있어요)</em></span></label>
       <p class="err" id="err-agree" role="alert"></p>
+      <!-- 12-06 사용자: "법적으로 문제없게 점검해줘 쿠키 동의 등" — 개인정보 수집·이용 동의(목적·항목·보관·거부 권리)를 영상 이용 동의와 따로 받음 -->
+      <ul class="pnote" aria-label="개인정보 수집·이용 안내">
+        <li><b>수집</b> 실험 질문 · 궁금한 까닭(선택) · 닉네임(선택)</li>
+        <li><b>목적</b> 아이디어 검토와 영상 제작</li>
+        <li><b>보관</b> 접수일부터 1년(영상으로 만든 건 공개 기간 동안)</li>
+        <li>동의하지 않으면 의뢰서를 보낼 수 없어요 · <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></li>
+      </ul>
+      <label class="agree"><input type="checkbox" id="privacy" name="privacy"> <span>[필수] 만 14세 이상이며, 개인정보 수집·이용에 동의해요</span></label>
+      <p class="err" id="err-privacy" role="alert"></p>
       <input class="hp" id="hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     </form>
 
@@ -99,9 +108,9 @@
   <div class="ruler" aria-hidden="true"></div>
   <p class="slogan">쓸데없는 상상에 물리학을 낭비합니다</p>
   <p class="links"><a href="https://www.youtube.com/@ppyeollihak" target="_blank" rel="noopener">유튜브 @ppyeollihak</a> · <a href="https://www.instagram.com/ppyeollihak/" target="_blank" rel="noopener">인스타그램 @ppyeollihak</a></p>
-  <p class="fine">받는 정보는 실험 질문, 궁금한 까닭(선택), 닉네임(선택)뿐입니다. 연락처는 받지 않습니다.<br>보내 주신 아이디어는 뻘리학 영상 제작에 쓰일 수 있습니다.</p>
+  <p class="fine">받는 정보는 실험 질문, 궁금한 까닭(선택), 닉네임(선택)뿐입니다. 연락처는 받지 않고, 쿠키도 쓰지 않습니다.<br>보내 주신 아이디어는 뻘리학 영상 제작에 쓰일 수 있습니다. · <a href="privacy.html">개인정보 처리방침</a></p>
 </footer>
 
-<script type="module" src="js/app.js?v=2"></script>
+<script type="module" src="js/app.js?v=3"></script>
 </body>
 </html>

@@ -73,7 +73,7 @@ function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
 $("exps").innerHTML = DONE.map((d) => `<li><a href="${d.url}" target="_blank" rel="noopener"><img src="${d.img}" alt="${d.tag} ${d.q}" loading="lazy"><span>${d.q}</span></a></li>`).join("");
 
 // ── 입력 확인 ──
-const obj = $("obj"), res = $("res"), agree = $("agree");
+const obj = $("obj"), res = $("res"), agree = $("agree"), privacy = $("privacy");
 const clean = (s) => s.replace(/\s+/g, " ").trim();
 function question() {
   const r = clean(res.value).replace(/[?？]+$/, "");
@@ -91,10 +91,13 @@ function check() {
   else if (etcMode() && !/^[가-힣A-Za-z0-9]{1,4}$/.test(unitValue())) { setErr("err-q", "단위를 1~4자로 적어 주세요. (예: 송이, 그릇)"); unitEtc.closest(".blank").classList.add("bad"); ok = false; }
   else setErr("err-q", "");
   if (!agree.checked) { setErr("err-agree", "영상에 써도 좋다는 칸에 표시해 주세요."); ok = false; } else setErr("err-agree", "");
+  // 12-06 법 점검: 개인정보 수집·이용 동의(만 14세 이상)는 영상 이용 동의와 따로
+  if (!privacy.checked) { setErr("err-privacy", "개인정보 수집·이용 동의(만 14세 이상) 칸에 표시해 주세요."); ok = false; } else setErr("err-privacy", "");
   return ok;
 }
 for (const el of [obj, res, unitEtc]) el.addEventListener("input", () => { el.closest(".blank").classList.remove("bad"); if ($("err-q").textContent) setErr("err-q", ""); });
 agree.addEventListener("change", () => agree.checked && setErr("err-agree", ""));
+privacy.addEventListener("change", () => privacy.checked && setErr("err-privacy", ""));
 
 // ── 접수 도장 소리(누른 뒤에만, 작게) ──
 let ac;
@@ -132,10 +135,10 @@ $("sheet").addEventListener("submit", async (e) => {
   e.preventDefault();
   if (send.classList.contains("ok")) { $("copy").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" }); return; }
   setErr("err-send", "");
-  if (!check()) { (clean(obj.value) ? (agree.checked ? res : agree) : obj).focus(); return; }
+  if (!check()) { (!clean(obj.value) ? obj : !agree.checked ? agree : !privacy.checked ? privacy : res).focus(); return; }
   send.disabled = true; send.textContent = "접수하는 중…";
   const body = { r: "submit", obj: clean(obj.value), unit: unitValue(), unit_custom: etcMode(), result: clean(res.value).replace(/[?？]+$/, ""),
-    reason: clean($("reason").value), nick: clean($("nick").value), agree: true, hp: $("hp").value, cid, ua: navigator.userAgent.slice(0, 60) };
+    reason: clean($("reason").value), nick: clean($("nick").value), agree: true, privacy: true, hp: $("hp").value, cid };
   try {
     const d = await call(body);
     if (d.ok) {
@@ -153,7 +156,7 @@ $("sheet").addEventListener("submit", async (e) => {
     }
     if (d.error === "dup") setErr("err-q", `이미 접수된 실험입니다${d.no ? ` (No. ${pad(d.no)})` : ""}. 숫자나 상황을 조금 바꿔 의뢰해 주세요.`);
     else if (d.error === "rate") setErr("err-send", "잠시 뒤에 다시 의뢰해 주세요. (한 기기에서 10분에 5건까지)");
-    else if (d.error === "invalid") setErr("err-q", d.field === "obj" ? "물건 이름은 30자 안으로 적어 주세요." : d.field === "result" ? "일어날 일은 2~60자로 적어 주세요." : d.field === "unit" ? "단위를 1~4자로 적어 주세요." : "적은 내용을 한 번 더 확인해 주세요.");
+    else if (d.error === "invalid") setErr("err-q", d.field === "obj" ? "물건 이름은 30자 안으로 적어 주세요." : d.field === "result" ? "일어날 일은 2~60자로 적어 주세요." : d.field === "unit" ? "단위를 1~4자로 적어 주세요." : d.field === "privacy" ? "개인정보 수집·이용 동의(만 14세 이상) 칸에 표시해 주세요." : "적은 내용을 한 번 더 확인해 주세요.");
     else setErr("err-send", "접수하지 못했습니다. 잠시 뒤 다시 눌러 주세요.");
   } catch {
     setErr("err-send", "접수하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.");
@@ -163,7 +166,7 @@ $("sheet").addEventListener("submit", async (e) => {
 
 // ── 하나 더 ──
 $("again").addEventListener("click", () => {
-  obj.value = ""; res.value = ""; $("reason").value = ""; agree.checked = false;
+  obj.value = ""; res.value = ""; $("reason").value = ""; agree.checked = false; privacy.checked = false;
   $("no").textContent = "______"; $("stamp").classList.remove("hit", "on");
   send.disabled = false; send.classList.remove("ok"); send.textContent = "의뢰서 내기";
   $("sheet").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });

@@ -190,7 +190,8 @@ function fmtTime(d) {
   const z = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}.${z(d.getMonth() + 1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`;
 }
-const PUB_TEXT = { pub: "공개 — 아래 목록에 올라갔어요", private: "비공개 — 목록에는 보이지 않아요", held: "공개 확인 중 — 확인 뒤 목록에 올라가요" };
+// 12-06 사용자 "추천사항대로 구축": 공개를 고른 의뢰는 운영자 확인(승인) 뒤 목록에 올라간다 → 접수 직후는 '공개 확인 중'
+const PUB_TEXT = { pub: "공개 — 아래 목록에 올라갔어요", private: "비공개 — 목록에는 보이지 않아요", held: "공개 확인 중 — 운영자가 확인하면 목록에 올라가요" };
 function showCopy(rec, scroll) {
   $("c-no").textContent = "No. " + pad(rec.no);
   $("c-q").textContent = rec.q;
@@ -245,6 +246,10 @@ $("sheet").addEventListener("submit", async (e) => {
       thump();
       if (d.total) showCount(d.total);
       if (state === "pub") { mine.add(d.no); localStorage.setItem("pp_mine", JSON.stringify([...mine])); }
+      if (state === "held") { // 승인 전까지 이 기기 목록 맨 위에 '확인 중'으로(7일)
+        waiting = waiting.filter((w) => w.no !== d.no).concat([{ no: d.no, q: rec.q, nick: body.nick, date: rec.time.slice(5, 10), at: Date.now() }]);
+        localStorage.setItem("pp_wait", JSON.stringify(waiting));
+      }
       loadBoard();
       showCopy(rec, true);
       send.disabled = false; send.classList.add("ok"); send.textContent = "접수 완료 · 사본 보기 ↓";
@@ -295,17 +300,34 @@ const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const boardList = $("board-list"), boardMore = $("board-more");
 const readSet = (k) => { try { return new Set(JSON.parse(localStorage.getItem(k) || "[]")); } catch { return new Set(); } };
 const voted = readSet("pp_votes"), mine = readSet("pp_mine");
+// 12-06 승인 뒤 공개: 이 기기에서 공개를 골라 보낸 의뢰 중 아직 목록에 없는 것(7일 동안 '확인 중'으로 보여 줌)
+const WAIT_DAYS = 7;
+let waiting = (() => { try { return (JSON.parse(localStorage.getItem("pp_wait") || "[]") || []).filter((w) => w && w.no && Date.now() - (w.at || 0) < WAIT_DAYS * 864e5); } catch { return []; } })();
 let boardRows = [], boardSort = "votes", boardShown = 20;
 const pendingVotes = new Set();
 const sortedRows = () => [...boardRows].sort(boardSort === "votes" ? (a, b) => b.votes - a.votes || b.no - a.no : (a, b) => b.no - a.no);
+function waitingCards() {
+  // 승인돼 목록에 올라온 건 '내 의뢰'로 옮기고 확인 중 목록에서 뺀다
+  const listed = new Set(boardRows.map((r) => r.no)), moved = waiting.filter((w) => listed.has(w.no));
+  if (moved.length) {
+    moved.forEach((w) => mine.add(w.no));
+    waiting = waiting.filter((w) => !listed.has(w.no));
+    localStorage.setItem("pp_mine", JSON.stringify([...mine]));
+    localStorage.setItem("pp_wait", JSON.stringify(waiting));
+  }
+  return [...waiting].sort((a, b) => b.no - a.no).map((w) => `<li class="bitem mine wait" data-no="${w.no}"><div class="bmain"><p class="bq">${esc(w.q)}</p>` +
+    `<p class="bmeta">No.${pad(w.no)} · ${esc(w.nick || "익명 의뢰인")} · ${esc(w.date || "")} · <b>내 의뢰 · 공개 확인 중</b></p></div>` +
+    `<span class="bwait" aria-label="운영자가 확인하면 목록에 올라가요">확인 중</span></li>`).join("");
+}
 function renderBoard() {
-  const rows = sortedRows();
+  const rows = sortedRows(), mineWait = waitingCards();
   if (!rows.length) {
-    boardList.innerHTML = '<li class="bempty">아직 공개된 의뢰가 없어요. 위 의뢰서로 첫 의뢰를 보내 보세요!</li>';
+    boardList.innerHTML = mineWait + (mineWait ? '<li class="bempty">아직 공개된 의뢰가 없어요. 내 의뢰는 운영자가 확인하면 여기 올라가요.</li>'
+      : '<li class="bempty">아직 공개된 의뢰가 없어요. 위 의뢰서로 첫 의뢰를 보내 보세요!</li>');
     boardMore.hidden = true;
     return;
   }
-  boardList.innerHTML = rows.slice(0, boardShown).map((r) => {
+  boardList.innerHTML = mineWait + rows.slice(0, boardShown).map((r) => {
     const my = mine.has(r.no), on = voted.has(r.no), wait = pendingVotes.has(r.no);
     const label = wait ? "추천 중…" : `${on ? "추천함" : "추천"} <b>${r.votes}</b>`;
     return `<li class="bitem${my ? " mine" : ""}" data-no="${r.no}"><div class="bmain"><p class="bq">${esc(r.q)}</p>` +

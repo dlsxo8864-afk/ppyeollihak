@@ -167,6 +167,9 @@ h1 b{color:var(--yellow)}
 .bvote b{font-variant-numeric:tabular-nums}
 .bvote.on{background:var(--yellow);border-color:var(--yellow);color:#141414;cursor:default}
 .bvote[disabled]{opacity:.7;cursor:wait}
+/* 12-06 승인 뒤 공개: 이 기기에서 보낸, 운영자 확인 전인 의뢰 */
+.bitem.wait{border-style:dashed}
+.bwait{flex:0 0 auto;min-width:66px;text-align:center;border:1.5px dashed #3A4C80;color:var(--muted);font:800 13px Pretendard,sans-serif;padding:8px 10px;border-radius:999px}
 .bitem.flash{animation:flash 1.8s ease-out}
 @keyframes flash{0%,45%{box-shadow:0 0 0 3px var(--yellow)}100%{box-shadow:0 0 0 0 transparent}}
 #board-msg{margin:0 0 8px}

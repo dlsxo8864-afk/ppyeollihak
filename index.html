@@ -15,7 +15,7 @@
 <link rel="icon" href="img/favicon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -55,11 +55,14 @@
         <textarea id="reason" name="reason" maxlength="300" rows="3" placeholder="예: 겨울마다 수건이 안 말라서요"></textarea>
       </details>
 
+      <!-- 12-06 사용자: "공개여부는 접수시 선택가능하도록" — 기본은 공개, 끌 수 있음 -->
+      <label class="agree pub"><input type="checkbox" id="pub" name="pub" checked> <span>접수 목록에 공개하기 <em>(실험 질문·닉네임이 아래 목록에 보이고, 다른 사람이 추천할 수 있어요)</em></span></label>
+
       <label class="agree"><input type="checkbox" id="agree" name="agree"> <span>보낸 아이디어를 뻘리학 영상에 써도 좋아요 <em>(대가 없이 고치거나 합쳐 쓸 수 있어요)</em></span></label>
       <p class="err" id="err-agree" role="alert"></p>
       <!-- 12-06 사용자: "법적으로 문제없게 점검해줘 쿠키 동의 등" — 개인정보 수집·이용 동의(목적·항목·보관·거부 권리)를 영상 이용 동의와 따로 받음 -->
       <ul class="pnote" aria-label="개인정보 수집·이용 안내">
-        <li><b>수집</b> 실험 질문 · 궁금한 까닭(선택) · 닉네임(선택)</li>
+        <li><b>수집</b> 실험 질문 · 궁금한 까닭(선택) · 닉네임(선택) · 공개 여부</li>
         <li><b>목적</b> 아이디어 검토와 영상 제작</li>
         <li><b>보관</b> 접수일부터 1년(영상으로 만든 건 공개 기간 동안)</li>
         <li>동의하지 않으면 의뢰서를 보낼 수 없어요 · <a href="privacy.html" target="_blank" rel="noopener">개인정보 처리방침</a></li>
@@ -97,6 +100,21 @@
     </div>
   </section>
 
+  <!-- 12-06 사용자: "의뢰가 접수되면 하단에 접수 목록을 볼 수 있고 … 추천을 누를 수 있도록. 비추천은 x" — 팔로우 유도 -->
+  <section class="board" id="board" aria-labelledby="board-title">
+    <div class="ruler" aria-hidden="true"></div>
+    <div class="board-head">
+      <h2 id="board-title">접수된 의뢰</h2>
+      <div class="board-sort" role="group" aria-label="정렬">
+        <button type="button" class="on" data-sort="votes" aria-pressed="true">추천순</button>
+        <button type="button" data-sort="new" aria-pressed="false">최신순</button>
+      </div>
+    </div>
+    <p class="board-note">마음에 드는 의뢰에 추천을 눌러 주세요. 내 의뢰에 추천이 쌓이는지, 실험 영상으로 나오는지 궁금하면 <a href="https://www.youtube.com/@ppyeollihak" target="_blank" rel="noopener">유튜브</a>·<a href="https://www.instagram.com/ppyeollihak/" target="_blank" rel="noopener">인스타</a> @ppyeollihak을 구독·팔로우해 두세요.</p>
+    <ol class="board-list" id="board-list" aria-live="polite"><li class="bempty">불러오는 중…</li></ol>
+    <button type="button" class="ghost board-more" id="board-more" hidden>더 보기</button>
+  </section>
+
   <section class="done" aria-labelledby="done-title">
     <div class="ruler" aria-hidden="true"></div>
     <h2 id="done-title">이런 실험을 했습니다</h2>
@@ -108,9 +126,9 @@
   <div class="ruler" aria-hidden="true"></div>
   <p class="slogan">쓸데없는 상상에 물리학을 낭비합니다</p>
   <p class="links"><a href="https://www.youtube.com/@ppyeollihak" target="_blank" rel="noopener">유튜브 @ppyeollihak</a> · <a href="https://www.instagram.com/ppyeollihak/" target="_blank" rel="noopener">인스타그램 @ppyeollihak</a></p>
-  <p class="fine">받는 정보는 실험 질문, 궁금한 까닭(선택), 닉네임(선택)뿐입니다. 연락처는 받지 않고, 쿠키도 쓰지 않습니다.<br>보내 주신 아이디어는 뻘리학 영상 제작에 쓰일 수 있습니다. · <a href="privacy.html">개인정보 처리방침</a></p>
+  <p class="fine">받는 정보는 실험 질문, 궁금한 까닭(선택), 닉네임(선택), 공개 여부뿐입니다. 연락처는 받지 않고, 쿠키도 쓰지 않습니다.<br>보내 주신 아이디어는 뻘리학 영상 제작에 쓰일 수 있습니다. · <a href="privacy.html">개인정보 처리방침</a></p>
 </footer>
 
-<script type="module" src="js/app.js?v=3"></script>
+<script type="module" src="js/app.js?v=4"></script>
 </body>
 </html>

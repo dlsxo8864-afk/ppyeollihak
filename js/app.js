@@ -73,7 +73,7 @@ function wait(ms) { return new Promise((r) => setTimeout(r, ms)); }
 $("exps").innerHTML = DONE.map((d) => `<li><a href="${d.url}" target="_blank" rel="noopener"><img src="${d.img}" alt="${d.tag} ${d.q}" loading="lazy"><span>${d.q}</span></a></li>`).join("");
 
 // ── 입력 확인 ──
-const obj = $("obj"), res = $("res"), agree = $("agree"), privacy = $("privacy");
+const obj = $("obj"), res = $("res"), agree = $("agree"), privacy = $("privacy"), pub = $("pub");
 const clean = (s) => s.replace(/\s+/g, " ").trim();
 function question() {
   const r = clean(res.value).replace(/[?？]+$/, "");
@@ -138,7 +138,7 @@ $("sheet").addEventListener("submit", async (e) => {
   if (!check()) { (!clean(obj.value) ? obj : !agree.checked ? agree : !privacy.checked ? privacy : res).focus(); return; }
   send.disabled = true; send.textContent = "접수하는 중…";
   const body = { r: "submit", obj: clean(obj.value), unit: unitValue(), unit_custom: etcMode(), result: clean(res.value).replace(/[?？]+$/, ""),
-    reason: clean($("reason").value), nick: clean($("nick").value), agree: true, privacy: true, hp: $("hp").value, cid };
+    reason: clean($("reason").value), nick: clean($("nick").value), agree: true, privacy: true, public: pub.checked, hp: $("hp").value, cid };
   try {
     const d = await call(body);
     if (d.ok) {
@@ -150,6 +150,8 @@ $("sheet").addEventListener("submit", async (e) => {
       if (!REDUCED) { sheet.classList.remove("thud"); void sheet.offsetWidth; sheet.classList.add("thud"); }
       thump();
       if (d.total) showCount(d.total);
+      if (body.public) { mine.add(d.no); localStorage.setItem("pp_mine", JSON.stringify([...mine])); }
+      loadBoard();
       showCopy(rec, true);
       send.disabled = false; send.classList.add("ok"); send.textContent = "접수 완료 · 사본 보기 ↓";
       return;
@@ -166,12 +168,63 @@ $("sheet").addEventListener("submit", async (e) => {
 
 // ── 하나 더 ──
 $("again").addEventListener("click", () => {
-  obj.value = ""; res.value = ""; $("reason").value = ""; agree.checked = false; privacy.checked = false;
+  obj.value = ""; res.value = ""; $("reason").value = ""; agree.checked = false; privacy.checked = false; pub.checked = true;
   $("no").textContent = "______"; $("stamp").classList.remove("hit", "on");
   send.disabled = false; send.classList.remove("ok"); send.textContent = "의뢰서 내기";
   $("sheet").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
   setTimeout(() => obj.focus({ preventScroll: true }), REDUCED ? 0 : 500);
 });
+
+// ── 접수된 의뢰(공개를 고른 것) · 추천(비추천 없음) — 12-06 ──
+// 추천은 기기당 한 번(서버가 기기 임의 번호의 요약값으로 막음). 내가 추천한 번호·내가 보낸 번호는 이 기기에만 저장.
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const boardList = $("board-list"), boardMore = $("board-more");
+const readSet = (k) => { try { return new Set(JSON.parse(localStorage.getItem(k) || "[]")); } catch { return new Set(); } };
+const voted = readSet("pp_votes"), mine = readSet("pp_mine");
+let boardRows = [], boardSort = "votes", boardShown = 20;
+function renderBoard() {
+  const rows = [...boardRows].sort(boardSort === "votes" ? (a, b) => b.votes - a.votes || b.no - a.no : (a, b) => b.no - a.no);
+  if (!rows.length) {
+    boardList.innerHTML = '<li class="bempty">아직 공개된 의뢰가 없어요. 위 의뢰서로 첫 의뢰를 보내 보세요!</li>';
+    boardMore.hidden = true;
+    return;
+  }
+  boardList.innerHTML = rows.slice(0, boardShown).map((r) => {
+    const my = mine.has(r.no), on = voted.has(r.no);
+    return `<li class="bitem${my ? " mine" : ""}"><div class="bmain"><p class="bq">${esc(r.q)}</p>` +
+      `<p class="bmeta">No.${pad(r.no)} · ${esc(r.nick || "익명 의뢰인")} · ${esc(r.date)}${my ? " · <b>내 의뢰</b>" : ""}</p></div>` +
+      `<button type="button" class="bvote${on ? " on" : ""}" data-no="${r.no}" aria-pressed="${on}" aria-label="추천 ${r.votes}개${on ? ", 추천함" : ""}">추천 <b>${r.votes}</b></button></li>`;
+  }).join("");
+  boardMore.hidden = rows.length <= boardShown;
+}
+async function loadBoard() {
+  try {
+    const d = await call({ r: "public" });
+    if (d && d.ok) { boardRows = d.rows || []; renderBoard(); }
+  } catch { if (!boardRows.length) boardList.innerHTML = '<li class="bempty">목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</li>'; }
+}
+boardList.addEventListener("click", async (e) => {
+  const btn = e.target.closest(".bvote");
+  if (!btn) return;
+  const no = Number(btn.dataset.no), row = boardRows.find((r) => r.no === no);
+  if (!row || voted.has(no)) return;
+  voted.add(no); row.votes += 1; renderBoard(); // 먼저 보여 주고 서버에 기록
+  let ok = false;
+  try {
+    const d = await call({ r: "vote", no, cid });
+    if (d && d.ok) { row.votes = d.votes; ok = true; }
+  } catch {}
+  if (!ok) { voted.delete(no); row.votes -= 1; }
+  localStorage.setItem("pp_votes", JSON.stringify([...voted]));
+  renderBoard();
+});
+document.querySelectorAll(".board-sort button").forEach((b) => b.addEventListener("click", () => {
+  boardSort = b.dataset.sort;
+  document.querySelectorAll(".board-sort button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+  renderBoard();
+}));
+boardMore.addEventListener("click", () => { boardShown += 20; renderBoard(); });
+loadBoard();
 
 // ── 사본 그림으로 저장(1080×1350) ──
 $("save").addEventListener("click", async () => {

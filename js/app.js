@@ -255,7 +255,7 @@ $("sheet").addEventListener("submit", async (e) => {
     else if (d.error === "rate") setErr("err-send", "잠시 뒤에 다시 의뢰해 주세요. (한 기기에서 10분에 5건까지)");
     else if (d.error === "invalid" && d.field === "privacy") { setErr("err-privacy", "개인정보 수집·이용 동의(만 14세 이상) 칸에 표시해 주세요."); privacy.focus(); }
     else if (d.error === "invalid" && d.field === "agree") { setErr("err-agree", "영상에 써도 좋다는 칸에 표시해 주세요."); agree.focus(); }
-    else if (d.error === "invalid") setErr("err-q", d.field === "obj" ? "물건 이름은 30자 안으로 적어 주세요." : d.field === "result" ? "일어날 일은 2~60자로 적어 주세요." : d.field === "unit" ? "단위는 한글·영문·숫자로 1~4자 적어 주세요. (예: 송이, 가닥, kg)" : "적은 내용을 한 번 더 확인해 주세요.");
+    else if (d.error === "invalid") setErr("err-q", d.field === "obj" ? "물건 이름은 30자 안으로 적어 주세요." : d.field === "result" ? "일어날 일은 2~60자로 적어 주세요." : d.field === "unit" ? "단위는 한글·영문·숫자로 1~4자 적어 주세요. (예: 송이, 가닥, kg)" : d.field === "nick" ? "닉네임을 20자 이내로 줄여 주세요." : d.field === "reason" ? "궁금한 까닭을 300자 이내로 줄여 주세요." : "적은 내용을 한 번 더 확인해 주세요.");
     else setErr("err-send", "접수하지 못했습니다. 잠시 뒤 다시 눌러 주세요.");
   } catch {
     lockSheet(false);
@@ -341,7 +341,11 @@ boardList.addEventListener("click", async (e) => {
   let err = "";
   try {
     const d = await call({ r: "vote", no, cid });
-    if (d && d.ok) { row.votes = d.votes; voted.add(no); localStorage.setItem("pp_votes", JSON.stringify([...voted])); }
+    if (d && d.ok) {
+      row.votes = d.votes; voted.add(no); localStorage.setItem("pp_votes", JSON.stringify([...voted]));
+      // r4: 같은 의뢰 안내를 보고 추천했으면 안내도 결과로 바꾼다
+      if (liveDup === no && !$("dup-hint").hidden) $("dup-hint").textContent = `No. ${pad(no)}에 추천했어요. 같은 질문이라 새 의뢰는 접수되지 않아요.`;
+    }
     else err = d && d.error === "rate" ? "잠시 뒤 다시 추천해 주세요." : "추천을 저장하지 못했어요. 다시 눌러 주세요.";
   } catch { err = "추천을 저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."; }
   pendingVotes.delete(no);
@@ -374,7 +378,7 @@ $("save").addEventListener("click", async () => {
   const q = $("c-q").textContent;
   for (const [fs, lh] of [[64, 84], [56, 74], [48, 64], [42, 56], [36, 48]]) {
     g.font = F(900, fs);
-    if (lines(g, q, W - 460) * lh <= 470 || fs === 36) { wrap(g, q, 140, 390 + fs, W - 460, lh); break; } // 도장(오른쪽 위) 자리 비움
+    if (lines(g, q, W - 484) * lh <= 470 || fs === 36) { wrap(g, q, 140, 390 + fs, W - 484, lh); break; } // 도장(오른쪽 위)과 16px 이상 띄움
   }
   g.fillStyle = "#5A6FA8"; g.font = F(600, 36); g.fillText("의뢰인", 140, 930); g.fillText("접수", 140, 990);
   g.fillStyle = "#1E3A8A"; g.font = F(800, 36); g.fillText($("c-nick").textContent, 290, 930); g.fillText($("c-time").textContent, 290, 990);

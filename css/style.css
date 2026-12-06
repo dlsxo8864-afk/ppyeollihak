@@ -58,10 +58,14 @@ h1 b{color:var(--yellow)}
 .blank input::placeholder{color:#6B6355;font-weight:700;opacity:1}
 .blank:focus-within{border-bottom-color:var(--pen)}
 .b-obj input{width:7.2em}
-.b-unit select{appearance:none;-webkit-appearance:none;width:auto;padding-right:16px;cursor:pointer;
-  background:linear-gradient(45deg,transparent 50%,var(--pen) 50%) right 3px top 55%/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--pen) 50%) right 0 top 55%/6px 6px no-repeat}
+.b-unit select{appearance:none;-webkit-appearance:none;width:auto;padding-right:22px;cursor:pointer;
+  background:linear-gradient(45deg,transparent 50%,var(--pen) 50%) right 9px top 55%/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--pen) 50%) right 4px top 55%/6px 6px no-repeat}
+/* 12-06: 단위 '기타(직접 입력)' — 고르면 글 칸으로 바뀌고, 작은 ▾ 로 목록에 돌아감 */
+.b-unit input{width:2.3em}
+.b-unit .unit-back{flex:0 0 22px;align-self:stretch;border:0;padding:0;margin:0;cursor:pointer;font-size:0;color:transparent;
+  background:linear-gradient(45deg,transparent 50%,var(--pen) 50%) right 9px top 55%/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--pen) 50%) right 4px top 55%/6px 6px no-repeat}
 .grp{display:inline-flex;align-items:baseline;column-gap:7px}
-.word.tight{margin-left:-5px}
+.word.tight{margin-left:2px}
 .g-res{flex:1 1 220px;column-gap:4px}
 .b-res{flex:1}
 .b-res input{width:100%}

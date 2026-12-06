@@ -130,7 +130,9 @@ function updatePreview() {
   dh.hidden = !same;
   if (same && dh.dataset.no !== String(same.no)) {
     dh.dataset.no = same.no;
-    dh.textContent = `이미 No. ${pad(same.no)}로 접수된 실험이에요. 추천하면 한 표가 더해져요 — 지금 적은 닉네임·까닭은 저장되지 않아요. `;
+    // 숫자 끝소리: 공·삼·육 → '으로', 그 밖(일·칠·팔 ㄹ받침 포함) → '로'
+    const ro = "036".includes(String(same.no).slice(-1)) ? "으로" : "로";
+    dh.textContent = `이미 No. ${pad(same.no)}${ro} 접수된 실험이에요. 추천하면 한 표가 더해져요 — 지금 적은 닉네임·까닭은 저장되지 않아요. `;
     const b = document.createElement("button");
     b.type = "button"; b.className = "chip-btn"; b.textContent = "그 의뢰 보고 추천하기";
     b.addEventListener("click", () => goToItem(same.no));
